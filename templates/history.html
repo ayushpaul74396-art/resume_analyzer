@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Analysis History — Smart Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Analysis History</h1>
+      <p class="text-sm text-zinc-400 mt-1">Stored locally in SQLite so you can compare resume revisions side by side.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white">
+      New Analysis
+    </a>
+  </div>
+
+  {% if analyses %}
+    <div class="card-surface rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-zinc-950/80 text-xs uppercase text-zinc-500 border-b border-zinc-800">
+            <tr>
+              <th class="px-5 py-3">File</th>
+              <th class="px-5 py-3">Target Role</th>
+              <th class="px-5 py-3">Resume Score</th>
+              <th class="px-5 py-3">ATS Match</th>
+              <th class="px-5 py-3">Date</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/70">
+            {% for row in analyses %}
+              <tr class="hover:bg-zinc-900/50 transition">
+                <td class="px-5 py-3.5 font-medium text-zinc-200">{{ row.filename }}</td>
+                <td class="px-5 py-3.5 text-zinc-400">{{ row.target_role }}</td>
+                <td class="px-5 py-3.5">
+                  <span class="font-semibold text-emerald-400">{{ row.resume_score }}/100</span>
+                  <span class="text-xs text-zinc-500 ml-1">({{ row.grade }})</span>
+                </td>
+                <td class="px-5 py-3.5 text-indigo-400 font-semibold">{{ row.ats_score }}%</td>
+                <td class="px-5 py-3.5 text-xs text-zinc-500">{{ row.created_at }}</td>
+                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                  <a href="{{ url_for('dashboard', analysis_id=row.id) }}" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium mr-3">View</a>
+                  <form action="{{ url_for('delete_report', analysis_id=row.id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this report?');">
+                    <button type="submit" class="text-red-400 hover:text-red-300 text-xs cursor-pointer">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card-surface rounded-2xl p-10 text-center">
+      <p class="text-zinc-400 text-sm">No saved analyses yet.</p>
+      <a href="{{ url_for('index') }}" class="inline-block mt-4 px-4 py-2 rounded-lg text-sm bg-indigo-600 hover:bg-indigo-500 text-white">
+        Analyze Your First Resume
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

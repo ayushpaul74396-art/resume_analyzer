@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Analysis Report — {{ report.filename }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-zinc-500">Analysis Report #{{ report.id }} · {{ report.created_at }}</p>
+      <h1 class="text-2xl font-bold text-white print-dark-text mt-1">{{ report.filename }}</h1>
+      <p class="text-sm text-zinc-400 mt-0.5">
+        Target: <span class="text-zinc-200 font-medium">{{ report.target_role }}</span> ·
+        Word count: <span class="text-zinc-200">{{ report.word_count }}</span> ·
+        Engine: <span class="text-zinc-400">{{ report.ats_details.nlp_backend }}</span>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2 no-print">
+      <button onclick="window.print()" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 cursor-pointer">
+        Print / Save PDF
+      </button>
+      <a href="{{ url_for('download_report', analysis_id=report.id) }}" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
+        Export JSON
+      </a>
+      <a href="{{ url_for('index') }}" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white">
+        Analyze Another
+      </a>
+    </div>
+  </div>
+
+  <!-- Top KPI Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="card-surface rounded-2xl p-5">
+      <p class="text-xs text-zinc-400">Resume Score</p>
+      <p class="text-3xl font-bold text-white print-dark-text mt-1">{{ report.resume_score }}<span class="text-base font-normal text-zinc-500">/100</span></p>
+      <p class="text-xs mt-1 {% if report.resume_score >= 75 %}text-emerald-400{% elif report.resume_score >= 50 %}text-amber-400{% else %}text-red-400{% endif %}">
+        Rating: {{ report.grade }}
+      </p>
+    </div>
+
+    <div class="card-surface rounded-2xl p-5">
+      <p class="text-xs text-zinc-400">ATS Compatibility</p>
+      <p class="text-3xl font-bold text-indigo-400 mt-1">{{ report.ats_score }}<span class="text-base font-normal text-zinc-500">%</span></p>
+      <p class="text-xs text-zinc-500 mt-1">
+        TF-IDF Overlap: {{ report.ats_details.tfidf_similarity_pct }}%
+      </p>
+    </div>
+
+    <div class="card-surface rounded-2xl p-5">
+      <p class="text-xs text-zinc-400">Core Skills Matched</p>
+      <p class="text-3xl font-bold text-emerald-400 mt-1">
+        {{ report.ats_details.matched_required|length }}<span class="text-base font-normal text-zinc-500">/{{ (report.ats_details.matched_required|length) + (report.ats_details.missing_required|length) }}</span>
+      </p>
+      <p class="text-xs text-zinc-500 mt-1">{{ report.ats_details.required_match_pct }}% of required terms</p>
+    </div>
+
+    <div class="card-surface rounded-2xl p-5">
+      <p class="text-xs text-zinc-400">Quantified Metrics</p>
+      <p class="text-3xl font-bold text-zinc-100 print-dark-text mt-1">{{ report.score_details.quantified_metrics_count }}</p>
+      <p class="text-xs text-zinc-500 mt-1">{{ report.score_details.action_verb_count }} action verbs detected</p>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 card-surface rounded-2xl p-6">
+      <h2 class="text-sm font-semibold text-zinc-200 print-dark-text mb-4">Parameter Score Breakdown</h2>
+      <div class="h-64">
+        <canvas id="breakdownChart"></canvas>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 card-surface rounded-2xl p-6">
+      <h2 class="text-sm font-semibold text-zinc-200 print-dark-text mb-4">Parsed Contact &amp; Sections</h2>
+      <div class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+            <span class="text-zinc-500 block">Email</span>
+            <span class="text-zinc-200 truncate block">{{ report.contact.email or "Not detected" }}</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+            <span class="text-zinc-500 block">Phone</span>
+            <span class="text-zinc-200 truncate block">{{ report.contact.phone or "Not detected" }}</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70 col-span-2">
+            <span class="text-zinc-500 block">GitHub / Links</span>
+            <span class="text-zinc-200 truncate block">
+              {{ report.contact.github or report.contact.portfolio or report.contact.linkedin or "No profile link detected" }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <p class="text-xs text-zinc-500 mb-2">Detected Sections</p>
+          <div class="flex flex-wrap gap-1.5">
+            {% for sec_name, found in report.sections.items() %}
+              <span class="px-2.5 py-1 rounded-md text-xs border {% if found %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300{% else %}bg-zinc-900 border-zinc-800 text-zinc-500 line-through{% endif %}">
+                {{ sec_name|title }}
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATS Keywords Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card-surface rounded-2xl p-6">
+      <h2 class="text-sm font-semibold text-emerald-400 mb-3">Matched Keywords</h2>
+      <p class="text-xs text-zinc-500 mb-2">Core Required</p>
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        {% for kw in report.ats_details.matched_required %}
+          <span class="px-2.5 py-1 rounded-full text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">{{ kw }}</span>
+        {% else %}
+          <span class="text-xs text-zinc-500">No required keywords matched.</span>
+        {% endfor %}
+      </div>
+      {% if report.ats_details.matched_preferred %}
+        <p class="text-xs text-zinc-500 mb-2">Preferred / Bonus</p>
+        <div class="flex flex-wrap gap-1.5">
+          {% for kw in report.ats_details.matched_preferred %}
+            <span class="px-2.5 py-1 rounded-full text-xs bg-sky-500/10 border border-sky-500/30 text-sky-300">{{ kw }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card-surface rounded-2xl p-6">
+      <h2 class="text-sm font-semibold text-amber-400 mb-3">Missing Skills &amp; Keywords</h2>
+      <p class="text-xs text-zinc-500 mb-2">Core Required Gaps (add only if genuinely known)</p>
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        {% for kw in report.ats_details.missing_required %}
+          <span class="px-2.5 py-1 rounded-full text-xs bg-red-500/10 border border-red-500/30 text-red-300">{{ kw }}</span>
+        {% else %}
+          <span class="text-xs text-emerald-400">All core required keywords are covered!</span>
+        {% endfor %}
+      </div>
+      {% if report.ats_details.missing_preferred %}
+        <p class="text-xs text-zinc-500 mb-2">Preferred / Bonus Opportunities</p>
+        <div class="flex flex-wrap gap-1.5">
+          {% for kw in report.ats_details.missing_preferred[:12] %}
+            <span class="px-2.5 py-1 rounded-full text-xs bg-zinc-800 border border-zinc-700 text-zinc-300">{{ kw }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Smart Feedback Suggestions -->
+  <div class="card-surface rounded-2xl p-6">
+    <h2 class="text-sm font-semibold text-zinc-200 print-dark-text mb-4">Smart Improvement Suggestions</h2>
+    <div class="space-y-3">
+      {% for item in report.feedback %}
+        <div class="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800/80 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide
+            {% if item.priority == 'High' %}bg-red-500/15 text-red-300 border border-red-500/30
+            {% elif item.priority == 'Medium' %}bg-amber-500/15 text-amber-300 border border-amber-500/30
+            {% else %}bg-zinc-800 text-zinc-300 border border-zinc-700{% endif %}">
+            {{ item.priority }}
+          </span>
+          <div>
+            <p class="text-sm font-medium text-zinc-100 print-dark-text">{{ item.title }} <span class="text-xs font-normal text-zinc-500">· {{ item.category }}</span></p>
+            <p class="text-xs text-zinc-400 mt-1">{{ item.detail }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const breakdown = {{ report.score_details.breakdown | tojson }};
+  const labels = breakdown.map(item => item.name);
+  const percentages = breakdown.map(item => Math.round((item.score / item.max) * 100));
+
+  const ctx = document.getElementById("breakdownChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Score (%)",
+          data: percentages,
+          backgroundColor: percentages.map(p =>
+            p >= 78 ? "rgba(16, 185, 129, 0.75)" : p >= 48 ? "rgba(245, 158, 11, 0.75)" : "rgba(239, 68, 68, 0.75)"
+          ),
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            min: 0,
+            max: 100,
+            grid: { color: "rgba(255,255,255,0.06)" },
+            ticks: { color: "#a1a1aa" }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: "#d4d4d8" }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const raw = breakdown[context.dataIndex];
+                return ` ${raw.score}/${raw.max} (${context.parsed.x}%) — ${raw.status}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{
+  "AI / ML Engineer": {
+    "description": "Machine learning pipelines, statistical modeling, classical NLP, and reproducible Python workflows.",
+    "required_skills": [
+      "python",
+      "numpy",
+      "pandas",
+      "scikit-learn",
+      "machine learning",
+      "statistics",
+      "data preprocessing",
+      "feature engineering",
+      "regression",
+      "classification",
+      "clustering",
+      "nlp",
+      "git"
+    ],
+    "preferred_skills": [
+      "sql",
+      "matplotlib",
+      "seaborn",
+      "model evaluation",
+      "cross-validation",
+      "spacy",
+      "nltk",
+      "tf-idf",
+      "flask",
+      "api",
+      "docker",
+      "jupyter",
+      "probability",
+      "linear algebra",
+      "latex"
+    ]
+  },
+  "Data Analyst": {
+    "description": "Data cleaning, SQL querying, exploratory analysis, KPI dashboards, and business reporting.",
+    "required_skills": [
+      "sql",
+      "excel",
+      "python",
+      "pandas",
+      "numpy",
+      "data visualization",
+      "statistics",
+      "data cleaning",
+      "exploratory data analysis",
+      "dashboard"
+    ],
+    "preferred_skills": [
+      "power bi",
+      "tableau",
+      "matplotlib",
+      "seaborn",
+      "kpi",
+      "pivot tables",
+      "a/b testing",
+      "postgresql",
+      "mysql",
+      "reporting",
+      "business analytics",
+      "forecasting",
+      "git"
+    ]
+  },
+  "Web Developer": {
+    "description": "Responsive frontend interfaces, backend REST APIs, relational databases, and deployment.",
+    "required_skills": [
+      "html",
+      "css",
+      "javascript",
+      "git",
+      "rest api",
+      "responsive design",
+      "sql",
+      "database",
+      "react",
+      "python"
+    ],
+    "preferred_skills": [
+      "typescript",
+      "next.js",
+      "tailwind css",
+      "flask",
+      "node.js",
+      "postgresql",
+      "sqlite",
+      "prisma",
+      "authentication",
+      "vercel",
+      "bootstrap",
+      "testing",
+      "accessibility",
+      "deployment"
+    ]
+  },
+  "Cloud Engineer": {
+    "description": "Cloud infrastructure fundamentals, Linux, containers, CI/CD, networking, and monitoring.",
+    "required_skills": [
+      "linux",
+      "aws",
+      "docker",
+      "git",
+      "networking",
+      "ci/cd",
+      "python",
+      "bash",
+      "cloud computing",
+      "security"
+    ],
+    "preferred_skills": [
+      "kubernetes",
+      "terraform",
+      "azure",
+      "gcp",
+      "monitoring",
+      "iam",
+      "sql",
+      "rest api",
+      "load balancing",
+      "serverless",
+      "logging",
+      "nginx"
+    ]
+  },
+  "AI Research / Safety Intern": {
+    "description": "Empirical evaluation, quantitative rigor, reproducible notebooks, clear technical writing, and self-directed experiments.",
+    "required_skills": [
+      "python",
+      "statistics",
+      "probability",
+      "machine learning",
+      "evaluation",
+      "git",
+      "github",
+      "data analysis",
+      "pandas",
+      "numpy"
+    ],
+    "preferred_skills": [
+      "nlp",
+      "benchmark",
+      "reproducibility",
+      "latex",
+      "scikit-learn",
+      "experiment",
+      "hypothesis testing",
+      "technical writing",
+      "classification",
+      "regression",
+      "research",
+      "error analysis",
+      "interpretability"
+    ]
+  }
+}

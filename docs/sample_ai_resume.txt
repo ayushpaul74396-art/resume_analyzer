@@ -1,0 +1,31 @@
+JANE DOE
+Bengaluru, India
+jane.doe@example.com | +91 98765 43210 | https://github.com/janedoe
+
+SUMMARY
+Undergraduate Data Science student focused on reproducible Python pipelines, classical machine learning, and NLP evaluation.
+
+EDUCATION
+Example Institute of Technology | BS in Data Science (2025 - 2029)
+Coursework: Statistics, Probability, Linear Algebra, Python Programming, Computational Thinking.
+
+TECHNICAL SKILLS
+Languages: Python, SQL, HTML, CSS, LaTeX
+Data Science & ML: NumPy, Pandas, Scikit-learn, Data Preprocessing, Feature Engineering, Regression, Classification, Clustering, NLP, spaCy, NLTK, TF-IDF, Matplotlib
+Tools: Git, GitHub, Flask, SQLite, Jupyter
+
+PROJECTS
+Delivery Delay Prediction Pipeline | Python, Pandas, NumPy, Scikit-learn
+- Built an end-to-end machine learning pipeline covering missing-value treatment, feature scaling, and cross-validation across 50,000 rows.
+- Evaluated regression, classification, and K-Means clustering models to flag hub bottlenecks.
+
+Smart Resume Analyzer | Python, Flask, spaCy, NLTK, SQLite
+- Developed a web application to parse PDF/DOCX resumes and evaluate ATS keyword alignment.
+- Implemented a 100-point rule-based scoring rubric and TF-IDF similarity checker with interactive dashboard charts.
+
+CERTIFICATIONS
+Machine Learning Foundations Certificate | 2026
+
+EXPERIENCE
+Web Development Intern (Remote) | 3 Months, 2026
+- Designed responsive frontend views and integrated backend REST API endpoints.
